@@ -1,12 +1,10 @@
 {
   "name": "@egistr/insight-loom",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Safe, local-only evidence drafting plugin for OpenCode",
   "type": "module",
   "main": "./dist/plugin.js",
-  "bin": {
-    "insight-loom": "./dist/cli.js"
-  },
+  "bin": "./dist/cli.js",
   "exports": {
     ".": "./dist/plugin.js",
     "./plugin": "./dist/plugin.js",
