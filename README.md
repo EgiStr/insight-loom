@@ -60,9 +60,9 @@ See [the operational contract](docs/operational-contract.md) for the local layou
 The package requires Node.js 20 or newer. Run the following checks before submitting changes:
 
 ```sh
+npm run build
 npm test
 npm run typecheck
-npm run build
 npm run format
 npm pack --dry-run
 ```

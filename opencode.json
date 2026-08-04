@@ -1,5 +1,4 @@
 {
-  "plugin": [
-    "@egistr/insight-loom"
-  ]
+  "$schema": "https://opencode.ai/config.json",
+  "plugin": ["@egistr/insight-loom"]
 }
