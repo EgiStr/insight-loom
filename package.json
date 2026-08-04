@@ -1,0 +1,49 @@
+{
+  "name": "insight-loom",
+  "version": "0.1.0",
+  "description": "Safe, local-only evidence drafting plugin for OpenCode",
+  "type": "module",
+  "exports": {
+    ".": "./dist/index.js",
+    "./plugin": "./dist/plugin.js"
+  },
+  "homepage": "https://github.com/EgiStr/insight-loom#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EgiStr/insight-loom.git"
+  },
+  "bugs": {
+    "url": "https://github.com/EgiStr/insight-loom/issues"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE",
+    "README.md",
+    "CONTRIBUTING.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "preformat": "prettier --write .",
+    "format": "prettier --check src test *.json *.md docs skill"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "prettier": "^3.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "opencode",
+    "insight-loom",
+    "plugin",
+    "technical-blogging",
+    "evidence-drafting"
+  ],
+  "license": "MIT"
+}
