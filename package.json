@@ -1,11 +1,19 @@
 {
-  "name": "insight-loom",
+  "name": "@egistr/insight-loom",
   "version": "0.1.0",
   "description": "Safe, local-only evidence drafting plugin for OpenCode",
   "type": "module",
+  "main": "./dist/plugin.js",
+  "bin": {
+    "insight-loom": "./dist/cli.js"
+  },
   "exports": {
-    ".": "./dist/index.js",
-    "./plugin": "./dist/plugin.js"
+    ".": "./dist/plugin.js",
+    "./plugin": "./dist/plugin.js",
+    "./cli": "./dist/cli.js"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "homepage": "https://github.com/EgiStr/insight-loom#readme",
   "repository": {
@@ -20,10 +28,12 @@
     "skill",
     "LICENSE",
     "README.md",
-    "CONTRIBUTING.md"
+    "CONTRIBUTING.md",
+    "bin"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "postbuild": "node -e \"const fs=require('fs');const p='./dist/cli.js';if(fs.existsSync(p)){try{fs.chmodSync(p,0o755)}catch{}}else{console.error('warning: dist/cli.js missing after build')}\"",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
     "preformat": "prettier --write .",

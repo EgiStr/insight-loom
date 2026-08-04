@@ -1,40 +1,75 @@
 # Insight Loom
 
-A conservative OpenCode plugin that turns significant completed work into local Markdown drafts. It observes `session.idle`, never publishes, never invokes skills or commands directly, and writes only to the active worktree's `docs/blog/` directory.
+`@egistr/insight-loom` is a conservative OpenCode plugin that turns significant completed work into local Markdown drafts. It observes `session.idle` events and writes only to the active worktree's `docs/blog/` directory.
 
-## Install
+## Features
 
-Install the plugin in your OpenCode project:
+- Opt-in drafting from meaningful idle-session signals such as changed files, tests, and implementation summaries.
+- Local Markdown drafts, redacted evidence, and operation manifests under `docs/blog/`.
+- Bounded, normalized, deduplicated input handling with recursion protection.
+- Dry-run mode and a configurable minimum signal threshold.
+- No publishing, network requests, credential access, shell-command execution, or direct skill/command invocation.
+
+## Installation and registration
+
+Install the scoped package in the OpenCode project where the plugin should run:
 
 ```sh
-npm install insight-loom
+npm install @egistr/insight-loom
 ```
 
-Register the plugin using OpenCode's documented plugin configuration and point the import to `insight-loom/plugin`. This package is intentionally plugin-only: there is no executable entry, no automatic publishing integration, and no direct skill or command invocation from the plugin.
+Register the package name in that project's `opencode.json`:
 
-## Importable entry
+```json
+{
+  "plugin": ["@egistr/insight-loom"]
+}
+```
 
-- OpenCode plugin hook: `insight-loom/plugin`
-- Internal helpers (advanced): `insight-loom`
+A safe CLI is included for setup and inspection. Use it to initialize a project or global config entry, check whether the plugin is configured, and remove only the exact `@egistr/insight-loom` entry:
 
-## Safety and configuration
+```sh
+npx @egistr/insight-loom init
+npx @egistr/insight-loom status
+npx @egistr/insight-loom doctor
+npx @egistr/insight-loom uninstall --yes
+```
 
-Drafting is opt-in: set `OPENCODE_TECH_BLOG_ENABLED=1`. Disable with `0`; dry-run with `OPENCODE_TECH_BLOG_DRY_RUN=1`. Optional `OPENCODE_TECH_BLOG_MIN_SIGNALS` defaults to 2. The plugin reads no credentials, makes no network requests, executes no shell commands, and rejects paths outside the current worktree. Writes use temp-file-plus-rename and exclusive deduplication fingerprints.
+The CLI defaults to the project-local `opencode.json`. Add `--global` to target `~/.config/opencode/opencode.json`, or `--path` for an explicit file. For a local checkout, you can also register the built plugin file directly:
 
-A draft is created only when idle evidence includes meaningful signals (for example changed files, tests, or an implementation summary) and excludes secrets. Use the bundled skill to manually enrich and publish drafts; publication is intentionally outside this plugin.
+```json
+{
+  "plugin": ["./node_modules/@egistr/insight-loom/dist/plugin.js"]
+}
+```
 
-## Lifecycle and results
+## Configuration and safety
 
-Every accepted operation produces one terminal result: `drafted`, `ledger-only`, `rejected`, `guarded-rejection`, `partial-failure`, or `failure`. Operation manifests under `docs/blog/.ledger/operations/` link redacted source records, derived artifacts, and review/publication metadata. See `docs/operational-contract.md` for layout, migration, rollback, and exclusions.
+Drafting is disabled by default. Set `OPENCODE_TECH_BLOG_ENABLED=1` to enable it; use `0` to disable it explicitly. Set `OPENCODE_TECH_BLOG_DRY_RUN=1` for dry-run behavior. `OPENCODE_TECH_BLOG_MIN_SIGNALS` is optional and defaults to `2`.
 
-## Compatibility
+The plugin does not read credentials, make network requests, publish content, execute shell commands, or invoke OpenCode skills or commands. It rejects paths outside the active worktree and writes with temp-file-plus-rename and exclusive deduplication fingerprints. Inputs are treated as untrusted: they are bounded, redacted, normalized, and checked for recursion markers before persistence. These safeguards do not replace review of generated drafts.
 
-The documented `session.idle` event and plugin registration are supported concepts, but exact TypeScript event typings can vary by OpenCode release. This package isolates the adapter types in `src/opencode-adapter.ts`; the adapter normalizes unknown fields, ignores unsafe inputs, and falls back to the process worktree. Direct plugin invocation of OpenCode skills/commands is not documented and is not attempted.
+## Output and lifecycle
 
-## Threat model
+Each accepted operation produces one terminal result: `drafted`, `ledger-only`, `rejected`, `guarded-rejection`, `partial-failure`, or `failure`. Operation manifests under `docs/blog/.ledger/operations/` link redacted source records, derived artifacts, and review/publication metadata. Publication is intentionally outside this plugin and requires a separate, human-directed workflow.
 
-Untrusted event payloads may contain secrets, malformed paths, recursion markers, or oversized text. Inputs are bounded, redacted, normalized, deduplicated, and written only beneath the worktree. The recursion guard prevents drafts from triggering themselves. No external side effect is available.
+See [the operational contract](docs/operational-contract.md) for the local layout, migration, rollback, compatibility, and exclusion details.
 
 ## Development
 
-`npm run typecheck`, `npm test`, `npm run build`, and `npm run format`. See `CONTRIBUTING.md` and `skill/technical-blogging/SKILL.md`.
+The package requires Node.js 20 or newer. Run the following checks before submitting changes:
+
+```sh
+npm test
+npm run typecheck
+npm run build
+npm run format
+npm pack --dry-run
+```
+
+See `CONTRIBUTING.md` and `skill/technical-blogging/SKILL.md` for project guidance.
+
+## Importable entry points
+
+- Plugin entry: `@egistr/insight-loom`
+- Explicit subpath: `@egistr/insight-loom/plugin`
